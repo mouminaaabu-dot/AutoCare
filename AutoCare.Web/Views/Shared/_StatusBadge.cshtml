@@ -1,0 +1,9 @@
+@model string
+@* NFR-5: OK = green, Due soon = orange, Late = red, No records = grey. *@
+@{
+    string color = "bg-secondary";
+    if (Model == MaintenanceHelper.Ok) color = "bg-success";
+    if (Model == MaintenanceHelper.DueSoon) color = "bg-warning text-dark";
+    if (Model == MaintenanceHelper.Late) color = "bg-danger";
+}
+<span class="badge @color">@Model</span>
