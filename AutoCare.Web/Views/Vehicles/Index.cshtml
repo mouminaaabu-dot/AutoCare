@@ -1,0 +1,53 @@
+@model List<Vehicle>
+@{
+    ViewData["Title"] = "My Vehicles";
+    var today = MaintenanceHelper.Today();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>My Vehicles</h2>
+    <a asp-action="Create" class="btn btn-primary">Add Vehicle</a>
+</div>
+
+@* FR-2: search by plate number. *@
+<form asp-action="Index" method="get" class="d-flex mb-3" style="max-width: 400px">
+    <input name="search" value="@ViewBag.Search" class="form-control me-2" placeholder="Search by plate number" />
+    <button type="submit" class="btn btn-secondary">Search</button>
+</form>
+
+@if (Model.Count == 0)
+{
+    <p>No vehicles found.</p>
+}
+else
+{
+    <table class="table table-bordered bg-white">
+        <thead class="table-light">
+            <tr>
+                <th>Plate</th>
+                <th>Model</th>
+                <th>Year</th>
+                <th>Mileage (km)</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var vehicle in Model)
+            {
+                <tr>
+                    <td>@vehicle.PlateNumber</td>
+                    <td>@vehicle.Model</td>
+                    <td>@vehicle.Year</td>
+                    <td>@vehicle.CurrentKm.ToString("N0")</td>
+                    <td><partial name="_StatusBadge" model="MaintenanceHelper.GetVehicleStatus(vehicle, today)" /></td>
+                    <td>
+                        <a asp-controller="Maintenance" asp-action="Create" asp-route-vehicleId="@vehicle.VehicleId" class="btn btn-sm btn-primary">Add service</a>
+                        <a asp-action="EditKm" asp-route-id="@vehicle.VehicleId" class="btn btn-sm btn-secondary">Update km</a>
+                        <a asp-action="History" asp-route-id="@vehicle.VehicleId" class="btn btn-sm btn-secondary">History</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
