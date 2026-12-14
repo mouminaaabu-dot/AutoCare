@@ -1,0 +1,49 @@
+@model Vehicle
+@{
+    ViewData["Title"] = "History";
+    var records = Model.Records.OrderByDescending(r => r.ServiceDate).ToList();
+}
+
+<h2>History: @Model.PlateNumber</h2>
+<p>
+    @Model.Model, @Model.CurrentKm.ToString("N0") km.
+    Status: <partial name="_StatusBadge" model="MaintenanceHelper.GetVehicleStatus(Model, MaintenanceHelper.Today())" />
+</p>
+
+<p>
+    <a asp-controller="Maintenance" asp-action="Create" asp-route-vehicleId="@Model.VehicleId" class="btn btn-primary">Add service</a>
+    <a asp-action="Index" class="btn btn-secondary">Back</a>
+</p>
+
+@if (records.Count == 0)
+{
+    <p>No maintenance records yet.</p>
+}
+else
+{
+    <table class="table table-bordered bg-white">
+        <thead class="table-light">
+            <tr>
+                <th>Service</th>
+                <th>Date</th>
+                <th>Mileage (km)</th>
+                <th>Cost</th>
+                <th>Next due</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var record in records)
+            {
+                <tr>
+                    <td>@record.ServiceType?.TypeName</td>
+                    <td>@record.ServiceDate.ToString("yyyy-MM-dd")</td>
+                    <td>@record.KmAtService.ToString("N0")</td>
+                    <td>@record.Cost.ToString("N2")</td>
+                    <td>@record.NextDueKm.ToString("N0") km or @record.NextDueDate.ToString("yyyy-MM-dd")</td>
+                    <td><a asp-controller="Maintenance" asp-action="Edit" asp-route-id="@record.RecordId" class="btn btn-sm btn-secondary">Edit</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

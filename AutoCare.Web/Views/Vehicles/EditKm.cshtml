@@ -1,0 +1,19 @@
+@model Vehicle
+@{
+    ViewData["Title"] = "Update mileage";
+}
+
+<h2>Update mileage</h2>
+<p>@Model.PlateNumber - @Model.Model</p>
+<p>Current mileage: <strong>@Model.CurrentKm.ToString("N0") km</strong></p>
+
+<form asp-action="EditKm" asp-route-id="@Model.VehicleId" method="post" style="max-width: 500px"
+      onsubmit="return confirm('Are you sure you want to update the mileage?')">
+    <div class="mb-3">
+        <label for="newKm" class="form-label">New mileage (km)</label>
+        <input id="newKm" name="newKm" type="number" value="@Model.CurrentKm" class="form-control" required />
+        <div class="form-text">The new mileage cannot be less than the current mileage.</div>
+    </div>
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>

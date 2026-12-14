@@ -1,0 +1,27 @@
+@model Vehicle
+@{
+    ViewData["Title"] = "Add Vehicle";
+}
+
+<h2>Add Vehicle</h2>
+
+<form asp-action="Create" method="post" style="max-width: 500px">
+    <div class="mb-3">
+        <label class="form-label">Plate number</label>
+        <input asp-for="PlateNumber" class="form-control" placeholder="12-34567" required />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Model</label>
+        <input asp-for="Model" class="form-control" placeholder="Toyota Corolla" required />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Year (optional)</label>
+        <input asp-for="Year" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Current mileage (km)</label>
+        <input asp-for="CurrentKm" class="form-control" min="0" required />
+    </div>
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>
