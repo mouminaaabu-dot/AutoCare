@@ -1,0 +1,92 @@
+@model List<Vehicle>
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    List<ServiceType> types = ViewBag.Types;
+    var today = MaintenanceHelper.Today();
+
+    // Count the vehicles in each status for the report.
+    int ok = 0, dueSoon = 0, late = 0, noRecords = 0;
+    foreach (var vehicle in Model)
+    {
+        string status = MaintenanceHelper.GetVehicleStatus(vehicle, today);
+        if (status == MaintenanceHelper.Ok) ok++;
+        else if (status == MaintenanceHelper.DueSoon) dueSoon++;
+        else if (status == MaintenanceHelper.Late) late++;
+        else noRecords++;
+    }
+}
+
+<h2>Admin Dashboard</h2>
+
+@* ---------- FR-5: Report ---------- *@
+<h4 class="mt-4">Report</h4>
+<table class="table table-bordered bg-white" style="max-width: 500px">
+    <tr><th>Total vehicles</th><td>@Model.Count</td></tr>
+    <tr><th>OK</th><td>@ok</td></tr>
+    <tr><th>Due soon</th><td>@dueSoon</td></tr>
+    <tr><th>Late</th><td>@late</td></tr>
+    <tr><th>No records</th><td>@noRecords</td></tr>
+</table>
+
+<h4 class="mt-4">All vehicles</h4>
+<table class="table table-bordered bg-white">
+    <thead class="table-light">
+        <tr>
+            <th>Plate</th>
+            <th>Model</th>
+            <th>Owner</th>
+            <th>Mileage (km)</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var vehicle in Model)
+        {
+            <tr>
+                <td>@vehicle.PlateNumber</td>
+                <td>@vehicle.Model</td>
+                <td>@vehicle.User?.Name</td>
+                <td>@vehicle.CurrentKm.ToString("N0")</td>
+                <td><partial name="_StatusBadge" model="MaintenanceHelper.GetVehicleStatus(vehicle, today)" /></td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@* ---------- FR-5: Service types ---------- *@
+<h4 class="mt-4">Service types</h4>
+<table class="table table-bordered bg-white">
+    <thead class="table-light">
+        <tr>
+            <th>Name</th>
+            <th>Every (km)</th>
+            <th>Every (months)</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var type in types)
+        {
+            <tr>
+                <td>@type.TypeName</td>
+                <td>@type.IntervalKm</td>
+                <td>@type.IntervalMonths</td>
+                <td>
+                    <a asp-action="EditType" asp-route-id="@type.TypeId" class="btn btn-sm btn-secondary">Edit</a>
+                    <form asp-action="DeleteType" asp-route-id="@type.TypeId" method="post" class="d-inline"
+                          onsubmit="return confirm('Delete this service type?')">
+                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h5 class="mt-4">Add a service type</h5>
+<form asp-action="AddType" method="post" class="row g-2 mb-5" style="max-width: 700px">
+    <div class="col"><input name="typeName" class="form-control" placeholder="Name" required /></div>
+    <div class="col"><input name="intervalKm" type="number" min="1" class="form-control" placeholder="Every (km)" required /></div>
+    <div class="col"><input name="intervalMonths" type="number" min="1" class="form-control" placeholder="Every (months)" required /></div>
+    <div class="col-auto"><button type="submit" class="btn btn-primary">Add</button></div>
+</form>

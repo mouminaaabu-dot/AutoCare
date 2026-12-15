@@ -1,0 +1,24 @@
+@model ServiceType
+@{
+    ViewData["Title"] = "Edit Service Type";
+}
+
+<h2>Edit Service Type</h2>
+<p class="text-muted">Old records keep their due dates. The new values are used for new records only.</p>
+
+<form asp-action="EditType" asp-route-id="@Model.TypeId" method="post" style="max-width: 500px">
+    <div class="mb-3">
+        <label for="typeName" class="form-label">Name</label>
+        <input id="typeName" name="typeName" value="@Model.TypeName" class="form-control" required />
+    </div>
+    <div class="mb-3">
+        <label for="intervalKm" class="form-label">Every (km)</label>
+        <input id="intervalKm" name="intervalKm" type="number" min="1" value="@Model.IntervalKm" class="form-control" required />
+    </div>
+    <div class="mb-3">
+        <label for="intervalMonths" class="form-label">Every (months)</label>
+        <input id="intervalMonths" name="intervalMonths" type="number" min="1" value="@Model.IntervalMonths" class="form-control" required />
+    </div>
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>
