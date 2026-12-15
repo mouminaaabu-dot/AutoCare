@@ -1,0 +1,31 @@
+@model MaintenanceRecord
+@* The fields used by both Create and Edit. *@
+@{
+    List<ServiceType> types = ViewBag.Types;
+}
+
+<div class="mb-3">
+    <label for="TypeId" class="form-label">Service type</label>
+    <select id="TypeId" name="TypeId" class="form-select" required>
+        <option value="">-- Choose --</option>
+        @foreach (var type in types)
+        {
+            <option value="@type.TypeId" selected="@(type.TypeId == Model.TypeId)">
+                @type.TypeName (every @type.IntervalKm km or @type.IntervalMonths months)
+            </option>
+        }
+    </select>
+</div>
+<div class="mb-3">
+    <label for="ServiceDate" class="form-label">Service date</label>
+    <input id="ServiceDate" name="ServiceDate" type="date" value="@Model.ServiceDate.ToString("yyyy-MM-dd")" class="form-control" required />
+</div>
+<div class="mb-3">
+    <label for="KmAtService" class="form-label">Mileage at service (km)</label>
+    <input id="KmAtService" name="KmAtService" type="number" min="0" value="@Model.KmAtService" class="form-control" required />
+</div>
+<div class="mb-3">
+    <label for="Cost" class="form-label">Cost</label>
+    <input id="Cost" name="Cost" type="number" min="0" step="0.01" value="@Model.Cost" class="form-control" required />
+</div>
+<p class="text-muted">The next due km and date are calculated automatically.</p>

@@ -1,0 +1,15 @@
+@model MaintenanceRecord
+@{
+    ViewData["Title"] = "Edit Maintenance";
+    Vehicle vehicle = ViewBag.Vehicle;
+}
+
+<h2>Edit Maintenance</h2>
+<p>@vehicle.PlateNumber - @vehicle.Model (@vehicle.CurrentKm.ToString("N0") km)</p>
+
+<form asp-action="Edit" asp-route-id="@Model.RecordId" method="post" style="max-width: 500px"
+      onsubmit="return confirm('Are you sure you want to save these changes?')">
+    <partial name="_Form" model="Model" />
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a asp-controller="Vehicles" asp-action="History" asp-route-id="@vehicle.VehicleId" class="btn btn-secondary">Cancel</a>
+</form>
