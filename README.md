@@ -1,0 +1,101 @@
+# AutoCare
+
+**English** | [العربية](README.ar.md)
+
+**Vehicle Maintenance & Oil Change Reminder System**
+
+## The problem
+
+Car owners forget when they last changed the oil or the filters, and at what mileage.
+They miss services, and the car pays for it.
+
+## The idea
+
+The owner records their vehicles and every service they do (oil change, air filter, brakes…).
+AutoCare works out when each service is due next and tells the owner whether each vehicle is
+**OK**, **Due soon** or **Late**.
+
+## Who uses it
+
+- **Vehicle owner:** adds their own vehicles, records services, updates the odometer and sees what is due.
+  An owner only ever sees and changes their own vehicles.
+- **Admin:** manages the service types (name and how often each one is needed) and sees a report on all vehicles.
+  New accounts are always owners; the admin account is created with the system. The admin has no vehicles, so the vehicle pages are only for owners.
+
+## Service types
+
+Each service type has an interval in **km** and in **months**. For example:
+
+| Service type | Every |
+|---|---|
+| Oil change | 5,000 km or 3 months |
+| Air filter | 15,000 km or 12 months |
+| Brakes | 30,000 km or 24 months |
+
+## When is the next service due?
+
+When a service is recorded, the next one is calculated straight away:
+
+- **Next due km** = km at the service + the type's km interval
+- **Next due date** = service date + the type's months
+
+The service is due at whichever comes first. Example: an oil change at 85,000 km on 2026-12-16
+is due again at **90,000 km** or on **2027-03-16**.
+
+## Status of a service
+
+| Status | When |
+|---|---|
+| **Late** | the odometer has reached the due km, or the due date has passed |
+| **Due soon** | less than 500 km or less than 7 days are left |
+| **OK** | anything else |
+
+## Status of a vehicle
+
+- A vehicle has many services of many types. Only the **latest service of each type** counts:
+  a new oil change replaces the old one, so an old oil change can never make the car look late.
+- The vehicle shows the **worst** status among those latest services (Late, then Due soon, then OK).
+- A vehicle with no services yet shows **No records**.
+
+## Rules
+
+- **Odometer:** it can never go down. Recording a service at a higher km than the odometer moves the odometer up.
+  A service at a lower km is allowed (an old service being recorded late), but the odometer stays where it is.
+- **Service date:** cannot be in the future.
+- **Plate numbers** and **emails** are unique.
+- **Editing a service** recalculates its next due km and date.
+- **Changing a service type's interval** affects new services only. Services already recorded keep their due dates.
+- **A service type that is in use** by recorded services cannot be deleted.
+
+## Admin report
+
+- Total number of vehicles
+- How many are **OK**, **Due soon**, **Late** and have **No records**
+- The list of all vehicles, with their owner, mileage and status
+
+## Technologies
+
+| Part | Technology | Used for |
+|---|---|---|
+| Language | **C#** | All the server code |
+| Framework | **ASP.NET Core MVC** on **.NET 10** (LTS) | Models, Views and Controllers: a form goes to a controller, which reads or saves data and returns a page |
+| Database | **PostgreSQL** | Stores users, vehicles, service types and maintenance records |
+| Data access | **Entity Framework Core 10** with **Npgsql** | Maps the C# classes to tables; migrations create the tables |
+| Pages | **Razor views** (`.cshtml`) | HTML pages filled with data from the controllers |
+| Styling | **Bootstrap 5** (from its CDN) | Ready classes for buttons, tables, forms and messages |
+| Scripts | One line of **JavaScript** (`confirm`) | "Are you sure?" before deleting or saving changes |
+| Passwords | **BCrypt.Net-Next** | Hashing passwords before they are saved |
+| Login state | **ASP.NET Core Session** | Keeps the logged-in user's id, name and role |
+| Tests | **xUnit** with **EF Core InMemory** | Unit tests for the rules and the controllers, without PostgreSQL |
+| Source control | **Git** and **GitHub** | Sharing the code; each member commits from their own account |
+| Tools | Visual Studio or VS Code, pgAdmin 4, `dotnet-ef` | Writing code, viewing the database, running migrations |
+
+## Team
+
+| Member | Role |
+|---|---|
+| Abed (lead) | Tests and submission |
+| Kholoud | Views and Bootstrap |
+| Momen | Project setup, GitHub and README |
+| Muawiya | Controllers and business logic |
+| Saleh | Database (models and DbContext) |
