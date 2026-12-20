@@ -1,5 +1,6 @@
 using AutoCare.Web.Data;
 using AutoCare.Web.Models;
+using AutoCare.Web.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -26,9 +27,12 @@ public class AdminController : AppController
         var vehicles = _db.Vehicles
             .Include(v => v.User)
             .Include(v => v.Records)
+            .ThenInclude(r => r.ServiceType)
             .OrderBy(v => v.PlateNumber)
             .ToList();
 
+        // FR-5: the services that are late or due soon.
+        ViewBag.DueServices = MaintenanceHelper.GetDueServices(vehicles, MaintenanceHelper.Today());
         ViewBag.Types = _db.ServiceTypes.OrderBy(t => t.TypeName).ToList();
         return View(vehicles);
     }

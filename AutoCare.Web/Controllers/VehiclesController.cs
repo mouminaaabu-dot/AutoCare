@@ -25,6 +25,7 @@ public class VehiclesController : AppController
 
         var vehicles = _db.Vehicles
             .Include(v => v.Records)
+            .ThenInclude(r => r.ServiceType)
             .Where(v => v.UserId == CurrentUserId);
 
         // FR-2: search by part of the plate number.
