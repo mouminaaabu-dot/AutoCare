@@ -36,8 +36,9 @@ public class VehiclesController : AppController
     }
 
     // The maintenance history of one vehicle.
+    // FR-2: the records can be filtered by service date (from / to).
     [HttpGet]
-    public IActionResult History(int id)
+    public IActionResult History(int id, DateOnly? from, DateOnly? to)
     {
         var denied = CheckVehicleOwner();
         if (denied != null)
@@ -51,6 +52,23 @@ public class VehiclesController : AppController
         if (vehicle == null)
             return VehicleNotFound();
 
+        var records = vehicle.Records.OrderByDescending(r => r.ServiceDate).ToList();
+
+        if (from != null && to != null && from > to)
+        {
+            TempData["Error"] = "The From date cannot be after the To date.";
+        }
+        else
+        {
+            if (from != null)
+                records = records.Where(r => r.ServiceDate >= from).ToList();
+            if (to != null)
+                records = records.Where(r => r.ServiceDate <= to).ToList();
+        }
+
+        ViewBag.Records = records;
+        ViewBag.From = from?.ToString("yyyy-MM-dd");
+        ViewBag.To = to?.ToString("yyyy-MM-dd");
         return View(vehicle);
     }
 
