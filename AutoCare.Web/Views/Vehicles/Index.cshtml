@@ -2,12 +2,26 @@
 @{
     ViewData["Title"] = "My Vehicles";
     var today = MaintenanceHelper.Today();
+
+    // NFR-5: count the vehicles that need service, for the reminder at the top.
+    int lateCount = Model.Count(v => MaintenanceHelper.GetVehicleStatus(v, today) == MaintenanceHelper.Late);
+    int dueSoonCount = Model.Count(v => MaintenanceHelper.GetVehicleStatus(v, today) == MaintenanceHelper.DueSoon);
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h2>My Vehicles</h2>
     <a asp-action="Create" class="btn btn-primary">Add Vehicle</a>
 </div>
+
+@* NFR-5: reminder after login. *@
+@if (lateCount > 0)
+{
+    <div class="alert alert-danger">Reminder: @lateCount vehicle(s) are late for service. Please do the service as soon as possible.</div>
+}
+@if (dueSoonCount > 0)
+{
+    <div class="alert alert-warning">Reminder: @dueSoonCount vehicle(s) have a service due soon.</div>
+}
 
 @* FR-2: search by plate number. *@
 <form asp-action="Index" method="get" class="d-flex mb-3" style="max-width: 400px">
@@ -28,6 +42,7 @@ else
                 <th>Model</th>
                 <th>Year</th>
                 <th>Mileage (km)</th>
+                <th>Next service</th>
                 <th>Status</th>
                 <th></th>
             </tr>
@@ -35,11 +50,22 @@ else
         <tbody>
             @foreach (var vehicle in Model)
             {
+                var next = MaintenanceHelper.GetNextService(vehicle, today);
                 <tr>
                     <td>@vehicle.PlateNumber</td>
                     <td>@vehicle.Model</td>
                     <td>@vehicle.Year</td>
                     <td>@vehicle.CurrentKm.ToString("N0")</td>
+                    <td>
+                        @if (next == null)
+                        {
+                            <span>-</span>
+                        }
+                        else
+                        {
+                            <span>@next.ServiceType?.TypeName: @next.NextDueKm.ToString("N0") km or @next.NextDueDate.ToString("yyyy-MM-dd")</span>
+                        }
+                    </td>
                     <td><partial name="_StatusBadge" model="MaintenanceHelper.GetVehicleStatus(vehicle, today)" /></td>
                     <td>
                         <a asp-controller="Maintenance" asp-action="Create" asp-route-vehicleId="@vehicle.VehicleId" class="btn btn-sm btn-primary">Add service</a>
