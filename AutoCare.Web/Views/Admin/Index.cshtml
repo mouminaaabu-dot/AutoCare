@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "Admin Dashboard";
     List<ServiceType> types = ViewBag.Types;
+    List<DueService> dueServices = ViewBag.DueServices;
     var today = MaintenanceHelper.Today();
 
     // Count the vehicles in each status for the report.
@@ -27,6 +28,39 @@
     <tr><th>Late</th><td>@late</td></tr>
     <tr><th>No records</th><td>@noRecords</td></tr>
 </table>
+
+@* FR-5: the services that need attention (late first). *@
+<h4 class="mt-4">Late and upcoming services</h4>
+@if (dueServices.Count == 0)
+{
+    <p>No late or upcoming services.</p>
+}
+else
+{
+    <table class="table table-bordered bg-white">
+        <thead class="table-light">
+            <tr>
+                <th>Plate</th>
+                <th>Owner</th>
+                <th>Service</th>
+                <th>Next due</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var due in dueServices)
+            {
+                <tr>
+                    <td>@due.Vehicle.PlateNumber</td>
+                    <td>@due.Vehicle.User?.Name</td>
+                    <td>@due.Record.ServiceType?.TypeName</td>
+                    <td>@due.Record.NextDueKm.ToString("N0") km or @due.Record.NextDueDate.ToString("yyyy-MM-dd")</td>
+                    <td><partial name="_StatusBadge" model="due.Status" /></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
 
 <h4 class="mt-4">All vehicles</h4>
 <table class="table table-bordered bg-white">
