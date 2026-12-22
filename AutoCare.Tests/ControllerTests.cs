@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AutoCare.Tests;
 
-// One test for each Test Case (TC-01 to TC-15, TC-07 and TC-14 are in HelperTests).
+// One test for each Test Case (TC-01 to TC-18, TC-07, TC-14 and TC-16 are in HelperTests).
 // We call the controllers directly, with an in-memory database instead of PostgreSQL.
 public class ControllerTests
 {
@@ -184,6 +184,36 @@ public class ControllerTests
 
         var redirect = Assert.IsType<RedirectToActionResult>(result);
         Assert.Equal("Admin", redirect.ControllerName);
+    }
+
+    [Fact]
+    public void TC17_AdminDashboard_ListsLateAndDueSoonServices()
+    {
+        var controller = Setup(new AdminController(_db), _admin);
+
+        var result = (ViewResult)controller.Index();
+
+        // From the demo data: the brakes of 78-12345 are late and the oil change of 56-78901 is due soon.
+        var dueServices = (List<DueService>)result.ViewData["DueServices"]!;
+        Assert.Equal(2, dueServices.Count);
+        Assert.Equal("78-12345", dueServices[0].Vehicle.PlateNumber);
+        Assert.Equal(MaintenanceHelper.Late, dueServices[0].Status);
+        Assert.Equal("56-78901", dueServices[1].Vehicle.PlateNumber);
+        Assert.Equal(MaintenanceHelper.DueSoon, dueServices[1].Status);
+    }
+
+    [Fact]
+    public void TC18_HistorySearchByDate_ShowsOnlyRecordsInRange()
+    {
+        var controller = Setup(new VehiclesController(_db), _abed);
+        var elantra = GetVehicle("56-78901");   // oil change 1 month ago, air filter 4 months ago
+        var today = MaintenanceHelper.Today();
+
+        var result = (ViewResult)controller.History(elantra.VehicleId, today.AddMonths(-2), today);
+
+        var records = (List<MaintenanceRecord>)result.ViewData["Records"]!;
+        Assert.Single(records);
+        Assert.Equal("Oil change", records[0].ServiceType!.TypeName);
     }
 
     // ---------- Helpers ----------
