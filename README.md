@@ -71,6 +71,55 @@ is due again at **90,000 km** or on **2027-03-16**.
 - How many are **OK**, **Due soon**, **Late** and have **No records**
 - The list of all vehicles, with their owner, mileage and status
 
+## User guide
+
+### 1. Log in (both roles)
+
+1. Open the site. The **Login** page opens first.
+2. Enter your email and password and press **Login**.
+   - An **owner** goes to **My Vehicles**. An **admin** goes to the **Admin Dashboard**.
+   - New owner? Press **Register**, enter your name, email and a password (4 characters or more).
+3. Press **Logout** in the top bar when you finish.
+
+### 2. Owner: My Vehicles
+
+- At the top, a **red** box reminds you of vehicles that are **late** for service, and a **yellow** box of services **due soon**.
+- Each vehicle shows its mileage, its **next service** (km or date) and its status: **OK** (green), **Due soon** (orange), **Late** (red) or **No records** (grey).
+- **Search:** type part of a plate number (for example `12-34`) and press **Search**.
+
+### 3. Owner: add a vehicle and record a service
+
+1. Press **Add Vehicle**, enter the plate number, model, year and current mileage, then **Save**.
+2. Next to the vehicle press **Add service**, choose the service type, the date, the km and the cost, then **Save**.
+   The message shows when the next service is due.
+
+### 4. Owner: update and history
+
+- **Update km:** enter the new odometer reading. It can only go up. You are asked "Are you sure?" before it is saved.
+- **History:** shows every service of the vehicle. Choose a **From** and **To** date and press **Search** to see only the services in those dates. **Clear** shows them all again.
+- **Edit** (in History): change a service; its next due km and date are calculated again.
+
+### 5. Admin: dashboard and report
+
+- **Report:** the number of vehicles and how many are OK, Due soon, Late and No records.
+- **Late and upcoming services:** every service that is late or due soon, with the plate, owner and due date (late first).
+- **All vehicles:** every vehicle with its owner, mileage and status.
+- **Service types:** add a type (name, every km, every months), **Edit** it, or **Delete** it (you are asked to confirm).
+
+### 6. Messages
+
+| When | Message |
+|---|---|
+| Wrong email or password | Wrong email or password. |
+| Opening a page without logging in | Please log in first. |
+| An owner opens an admin page (or the admin opens an owner page) | You do not have permission to open that page. |
+| Adding a plate number that already exists | A vehicle with plate number ... already exists. |
+| Negative mileage | Mileage cannot be negative. |
+| New mileage lower than the current one | New mileage cannot be less than the current mileage (... km). |
+| History search with From after To | The From date cannot be after the To date. |
+| Deleting a service type that is in use | Cannot delete ...: it is used in maintenance records. |
+| A vehicle or service is saved | Vehicle added successfully. / Maintenance record added. Next ... |
+
 ## Technologies
 
 | Part | Technology | Used for |
