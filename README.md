@@ -144,7 +144,8 @@ is due again at **90,000 km** or on **2027-03-16**.
 AutoCare/
 ├── AutoCare.sln
 ├── database/
-│   └── schema.sql          the 4 tables as SQL (PostgreSQL)
+│   ├── schema.sql          the 4 tables as SQL (PostgreSQL)
+│   └── seed.sql            test data: the 2 accounts, 3 service types and 3 vehicles
 ├── AutoCare.Web/           the website (3 tiers)
 │   ├── Views/              Tier 1: pages (Razor + Bootstrap)
 │   ├── Controllers/        Tier 2: requests, checks and rules
@@ -173,7 +174,7 @@ AutoCare/
    dotnet run --project AutoCare.Web
    ```
    On the first run the app creates the `autocare` database and its tables by itself, and adds the first data.
-   (You can also create the tables by hand with `database/schema.sql`.)
+   (You can also create the tables by hand with `database/schema.sql`, then add the test data with `database/seed.sql`.)
 4. Open **http://localhost:5049** and log in:
 
    | Account | Email | Password |

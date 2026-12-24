@@ -1,32 +1,48 @@
--- AutoCare: test data
-USE autocare;
+-- AutoCare test data (PostgreSQL)
+-- The same data that the app adds by itself on first run (Data/SeedData.cs).
+-- Run it after schema.sql, on empty tables. Running it is optional.
 
--- Test passwords: admin123 / user123 (hashed with SHA-256 for testing only;
--- the Python app should use bcrypt/werkzeug when it creates real users)
-INSERT INTO Users (name, email, password, role) VALUES
-('Admin AutoCare', 'admin@autocare.com', SHA2('admin123',256), 'admin'),
-('Abed',           'abed@example.com',   SHA2('user123',256),  'user'),
-('Kholoud',        'kholoud@example.com',SHA2('user123',256),  'user');
+-- pgcrypto gives crypt(): the passwords are saved as BCrypt hashes, like the app does (NFR-3).
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
-INSERT INTO Service_Types (type_name, interval_km, interval_months) VALUES
+-- Test accounts: admin@autocare.com / admin123 and abed@autocare.com / 1234
+INSERT INTO "Users" ("Name", "Email", "Password", "Role") VALUES
+('Admin', 'admin@autocare.com', crypt('admin123', gen_salt('bf')), 'Admin'),
+('Abed',  'abed@autocare.com',  crypt('1234',     gen_salt('bf')), 'User');
+
+INSERT INTO "Service_Types" ("TypeName", "IntervalKm", "IntervalMonths") VALUES
 ('Oil change', 5000,  3),
 ('Air filter', 15000, 12),
 ('Brakes',     30000, 24);
 
-INSERT INTO Vehicles (user_id, plate_number, model, year, current_km) VALUES
-(2, '12-34567', 'Kia Rio',  2018, 85000),
-(2, '45-11223', 'Elantra',  2015, 149600),
-(3, '30-98765', 'Corolla',  2012, 201000);
+-- Abed's vehicles
+INSERT INTO "Vehicles" ("UserId", "PlateNumber", "Model", "Year", "CurrentKm")
+SELECT u."UserId", v.plate, v.model, v.year, v.km
+FROM "Users" u,
+     (VALUES ('12-34567', 'Toyota Corolla',  2018,  85000),
+             ('56-78901', 'Hyundai Elantra', 2020,  42000),
+             ('78-12345', 'Kia Rio',         2016, 120000)) AS v(plate, model, year, km)
+WHERE u."Email" = 'abed@autocare.com';
 
--- Oil change: next_due_km = km_at_service + 5000 | next_due_date = +3 months
-INSERT INTO Maintenance
-(vehicle_id, type_id, service_date, km_at_service, cost, next_due_km, next_due_date) VALUES
-(1, 1, '2026-12-02',  85000, 25.00,  90000, '2027-03-02'),  -- OK
-(2, 1, '2026-10-20', 145000, 28.00, 150000, '2027-01-20'),  -- due soon (400 km left)
-(3, 1, '2026-06-01', 193000, 22.50, 198000, '2026-09-01'),  -- late
-(3, 2, '2026-03-15', 190000, 15.00, 205000, '2027-03-15');  -- air filter
+-- Services: next due km = km at service + interval km, next due date = service date + interval months.
+--   12-34567: no records                        -> No records
+--   56-78901: oil change due at 42,400 km       -> Due soon (400 km left)
+--   78-12345: brakes were due at 119,000 km     -> Late
+INSERT INTO "Maintenance" ("VehicleId", "TypeId", "ServiceDate", "KmAtService", "Cost", "NextDueKm", "NextDueDate")
+SELECT v."VehicleId", t."TypeId", m.service_date, m.km, m.cost,
+       m.km + t."IntervalKm",
+       (m.service_date + make_interval(months => t."IntervalMonths"))::date
+FROM (VALUES ('56-78901', 'Oil change', (CURRENT_DATE - INTERVAL '1 month')::date,   37400,  25.00),
+             ('56-78901', 'Air filter', (CURRENT_DATE - INTERVAL '4 months')::date,  35000,  15.00),
+             ('78-12345', 'Oil change', (CURRENT_DATE - INTERVAL '20 days')::date,  118500,  25.00),
+             ('78-12345', 'Brakes',     (CURRENT_DATE - INTERVAL '18 months')::date, 89000, 120.00))
+     AS m(plate, type_name, service_date, km, cost)
+JOIN "Vehicles" v      ON v."PlateNumber" = m.plate
+JOIN "Service_Types" t ON t."TypeName" = m.type_name;
 
--- Quick check: late / upcoming services (NFR-5 + admin report)
--- SELECT v.plate_number, s.type_name, m.next_due_km, m.next_due_date
--- FROM Maintenance m JOIN Vehicles v USING(vehicle_id) JOIN Service_Types s USING(type_id)
--- WHERE v.current_km >= m.next_due_km - 500 OR m.next_due_date <= CURDATE() + INTERVAL 7 DAY;
+-- Quick check: the late and upcoming services (NFR-5 and the admin report)
+-- SELECT v."PlateNumber", t."TypeName", m."NextDueKm", m."NextDueDate"
+-- FROM "Maintenance" m
+-- JOIN "Vehicles" v ON v."VehicleId" = m."VehicleId"
+-- JOIN "Service_Types" t ON t."TypeId" = m."TypeId"
+-- WHERE v."CurrentKm" > m."NextDueKm" - 500 OR m."NextDueDate" < CURRENT_DATE + 7;
