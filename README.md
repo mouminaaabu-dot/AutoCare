@@ -69,6 +69,7 @@ is due again at **90,000 km** or on **2027-03-16**.
 
 - Total number of vehicles
 - How many are **OK**, **Due soon**, **Late** and have **No records**
+- The list of **late and upcoming services** (late first), with the plate, owner and due date
 - The list of all vehicles, with their owner, mileage and status
 
 ## User guide
@@ -76,10 +77,10 @@ is due again at **90,000 km** or on **2027-03-16**.
 ### 1. Log in (both roles)
 
 1. Open the site. The **Login** page opens first.
-2. Enter your email and password and press **Login**.
+2. Enter your email and password and press **Log in**.
    - An **owner** goes to **My Vehicles**. An **admin** goes to the **Admin Dashboard**.
    - New owner? Press **Register**, enter your name, email and a password (4 characters or more).
-3. Press **Logout** in the top bar when you finish.
+3. Press **Log out** in the top bar when you finish.
 
 ### 2. Owner: My Vehicles
 
@@ -205,8 +206,11 @@ dotnet test
 | TC-13 | FR-5 / NFR-3 | A normal user opens the admin page | Sent back to My Vehicles | Pass |
 | TC-14 | FR-2 | 89,600 km, service due at 90,000 km | Status is Due soon | Pass |
 | TC-15 | FR-1 / NFR-3 | The admin opens My Vehicles | Sent to the admin dashboard | Pass |
+| TC-16 | NFR-5 | Late brakes and an oil change due later | Next service shows the late brakes first | Pass |
+| TC-17 | FR-5 | Admin opens the dashboard (demo data) | Lists the late brakes first, then the oil change due soon | Pass |
+| TC-18 | FR-2 | History search from 2 months ago to today | Shows only the oil change from last month | Pass |
 
-The tests are in `AutoCare.Tests/ControllerTests.cs` (13 tests) and `AutoCare.Tests/HelperTests.cs` (2 tests).
+The tests are in `AutoCare.Tests/ControllerTests.cs` (15 tests) and `AutoCare.Tests/HelperTests.cs` (3 tests).
 
 ## Team
 
